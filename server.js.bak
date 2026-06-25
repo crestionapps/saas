@@ -1,0 +1,11 @@
+const http = require('http');
+
+const server = http.createServer((req, res) => {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.end('Olá do Node.js! O NGINX está a funcionar como Proxy Reverso! 🎉\n');
+});
+
+server.listen(3000, '127.0.0.1', () => {
+  console.log('Servidor Node.js a correr em http://127.0.0.1:3000');
+});
