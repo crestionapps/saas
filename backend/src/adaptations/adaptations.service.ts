@@ -51,6 +51,7 @@ export class AdaptationsService {
   async findAll(filters: {
     search?: string;
     completed?: boolean;
+    financed?: boolean;
     financeira?: string;
     location?: string;
     startDate?: string;
@@ -61,6 +62,10 @@ export class AdaptationsService {
 
     if (filters.completed !== undefined) {
       commonWhere.completed = filters.completed;
+    }
+
+    if (filters.financed !== undefined) {
+      commonWhere.financed = filters.financed;
     }
 
     if (filters.financeira) {

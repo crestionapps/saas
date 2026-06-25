@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 function getWeekRange() {
   const now = new Date();
@@ -73,6 +76,7 @@ export default function Adaptations() {
     startDate: '',
     endDate: '',
     completed: '',
+    financed: '',
     financeira: '',
     location: '',
   });
@@ -135,6 +139,7 @@ export default function Adaptations() {
     if (filters.startDate) params.startDate = filters.startDate;
     if (filters.endDate) params.endDate = filters.endDate;
     if (filters.completed) params.completed = filters.completed;
+    if (filters.financed) params.financed = filters.financed;
     if (filters.financeira) params.financeira = filters.financeira;
     if (filters.location) params.location = filters.location;
     // Only send period if no custom dates
@@ -321,6 +326,57 @@ export default function Adaptations() {
   const typeLabel = (t: string) => (t === 'SFI' ? 'SFI' : 'Order');
   const locationLabel = (l: string) => l;
 
+  const exportExcel = () => {
+    const data = adaptations.map((a) => ({
+      'Data': a.type === 'SFI' ? (a.sfiDate || '-') : (a.orderDate || '-'),
+      'Tipo': a.type,
+      'Cliente': a.clientName,
+      'ID Cliente': a.clientId,
+      'Produto': a.product?.name || `ID: ${a.productId}`,
+      'Local': a.location + (a.storeName ? ` (${a.storeName})` : ''),
+      'Financiamento': a.financeira || '-',
+      'Estado Financiamento': a.financeira ? (a.financed ? 'Ativo' : 'Inativo') : '-',
+      'Valor Aparelho': Number(a.deviceValue),
+      'Desconto': Number(a.discount),
+      'Total s/ Consolidação': Number(a.totalValue),
+      'Total c/ Consolidação': Number(a.totalWithConsolidation),
+      'Estado': a.returned ? 'Devolvida' : a.completed ? 'Concluída' : 'Pendente',
+      'Método Pagamento': a.paymentMethod,
+      'Data Criação': new Date(a.createdAt).toLocaleDateString('pt-PT'),
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Adaptações');
+    XLSX.writeFile(wb, `adaptacoes_${new Date().toISOString().split('T')[0]}.xlsx`);
+  };
+
+  const exportPdf = () => {
+    const doc = new jsPDF();
+    const rows = adaptations.map((a) => [
+      a.type === 'SFI' ? (a.sfiDate || '-') : (a.orderDate || '-'),
+      a.type,
+      a.clientName,
+      a.product?.name || `ID: ${a.productId}`,
+      a.location + (a.storeName ? ` (${a.storeName})` : ''),
+      a.financeira || '-',
+      a.financeira ? (a.financed ? 'Ativo' : 'Inativo') : '-',
+      `€${Number(a.totalWithConsolidation).toFixed(2)}`,
+      a.returned ? 'Devolvida' : a.completed ? 'Concluída' : 'Pendente',
+    ]);
+    doc.setFontSize(16);
+    doc.text('Relatório de Adaptações', 14, 20);
+    doc.setFontSize(10);
+    doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-PT')}`, 14, 28);
+    autoTable(doc, {
+      startY: 34,
+      head: [['Data', 'Tipo', 'Cliente', 'Produto', 'Local', 'Financeira', 'Estado Fin.', 'Total', 'Estado']],
+      body: rows,
+      styles: { fontSize: 7 },
+      headStyles: { fillColor: [22, 163, 74] },
+    });
+    doc.save(`adaptacoes_${new Date().toISOString().split('T')[0]}.pdf`);
+  };
+
   const cards = [
     {
       label: 'Nº Adaptações',
@@ -348,12 +404,26 @@ export default function Adaptations() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Adaptações</h1>
-        <button
-          onClick={openCreate}
-          className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-        >
-          + Nova Adaptação
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={exportExcel}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          >
+            Exportar Excel
+          </button>
+          <button
+            onClick={exportPdf}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+          >
+            Exportar PDF
+          </button>
+          <button
+            onClick={openCreate}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+          >
+            + Nova Adaptação
+          </button>
+        </div>
       </div>
 
       {/* Summary Cards */}
@@ -458,6 +528,20 @@ export default function Adaptations() {
             </select>
           </div>
 
+          {/* Financiada */}
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Financiada</label>
+            <select
+              value={filters.financed}
+              onChange={(e) => handleFilterChange('financed', e.target.value)}
+              className="px-3 py-1.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-green-500"
+            >
+              <option value="">Todas</option>
+              <option value="true">Sim</option>
+              <option value="false">Não</option>
+            </select>
+          </div>
+
           {/* Financeira */}
           <div>
             <label className="block text-xs text-gray-500 mb-1">Financiamento</label>
@@ -496,6 +580,7 @@ export default function Adaptations() {
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>
+                <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Data</th>
                 <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Tipo</th>
                 <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Cliente</th>
                 <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Produto</th>
@@ -512,6 +597,9 @@ export default function Adaptations() {
                   key={a.id}
                   className={`hover:bg-gray-50 ${a.returned ? 'bg-red-50' : !a.completed ? 'bg-orange-50' : ''}`}
                 >
+                  <td className="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">
+                    {a.type === 'SFI' ? (a.sfiDate || '-') : (a.orderDate || '-')}
+                  </td>
                   <td className="px-4 py-4">
                     <span className={`px-2 py-1 rounded text-xs font-medium ${a.type === 'SFI' ? 'bg-purple-100 text-purple-800' : 'bg-orange-100 text-orange-800'}`}>
                       {typeLabel(a.type)}
@@ -528,8 +616,13 @@ export default function Adaptations() {
                     {locationLabel(a.location)}
                     {a.storeName && <span className="text-xs text-gray-400 ml-1">({a.storeName})</span>}
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-600">
-                    {a.financeira || '-'}
+                  <td className="px-4 py-4 text-sm">
+                    <div>{a.financeira || '-'}</div>
+                    {a.financeira && (
+                      <span className={`text-xs font-medium ${a.financed ? 'text-green-600' : 'text-red-500'}`}>
+                        {a.financed ? 'Ativo' : 'Inativo'}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-4 font-medium">€{Number(a.totalWithConsolidation).toFixed(2)}</td>
                   <td className="px-4 py-4">
@@ -555,7 +648,7 @@ export default function Adaptations() {
               ))}
               {adaptations.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
                     Nenhuma adaptação encontrada
                   </td>
                 </tr>

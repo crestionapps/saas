@@ -29,6 +29,7 @@ export class AdaptationsController {
   findAll(
     @Query('search') search?: string,
     @Query('completed') completed?: string,
+    @Query('financed') financed?: string,
     @Query('financeira') financeira?: string,
     @Query('location') location?: string,
     @Query('startDate') startDate?: string,
@@ -39,6 +40,7 @@ export class AdaptationsController {
     return this.adaptationsService.findAll({
       search,
       completed: completed !== undefined ? completed === 'true' : undefined,
+      financed: financed !== undefined ? financed === 'true' : undefined,
       financeira,
       location,
       startDate,

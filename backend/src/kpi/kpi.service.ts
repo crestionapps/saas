@@ -33,6 +33,14 @@ export class KpiService {
       baseWhere.date = Between(query.startDate, query.startDate);
     }
 
+    if (query.location) {
+      baseWhere.location = query.location;
+    }
+
+    if (query.storeName) {
+      baseWhere.storeName = query.storeName;
+    }
+
     const where = role !== 'admin' && currentUserId
       ? { ...baseWhere, userId: currentUserId }
       : baseWhere;

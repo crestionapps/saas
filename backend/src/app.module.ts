@@ -10,13 +10,15 @@ import { KpiModule } from './kpi/kpi.module';
 import { AdaptationsModule } from './adaptations/adaptations.module';
 import { DevolucoesModule } from './devolucoes/devolucoes.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { FichasTecnicasModule } from './fichas-tecnicas/fichas-tecnicas.module';
+import { MarketingModule } from './marketing/marketing.module';
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
-      port: 5433,
+      port: 5432,
       username: 'crm_user',
       password: 'crm_pass',
       database: 'crm_sales',
@@ -33,6 +35,8 @@ import { NotificationsModule } from './notifications/notifications.module';
     AdaptationsModule,
     DevolucoesModule,
     NotificationsModule,
+    FichasTecnicasModule,
+    MarketingModule,
   ],
 })
 export class AppModule {}

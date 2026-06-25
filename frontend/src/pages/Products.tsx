@@ -12,7 +12,6 @@ interface Product {
   deviceType: string;
   powerSource: string;
   batterySize: string | null;
-  stock: number;
   createdAt: string;
 }
 
@@ -41,6 +40,22 @@ export default function Products() {
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [rawValues, setRawValues] = useState<Record<string, string>>({});
+  const initRaw = (field: string, value: number) => {
+    setRawValues((prev) => ({ ...prev, [field]: value.toFixed(2) }));
+  };
+  const updateRaw = (field: string, raw: string) => {
+    setRawValues((prev) => ({ ...prev, [field]: raw }));
+  };
+  const commitRaw = (field: string, setter: (v: number) => void) => {
+    const raw = rawValues[field];
+    if (raw !== undefined) {
+      const num = parseFloat(raw.replace(',', '.'));
+      const clean = isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+      setter(clean);
+      setRawValues((prev) => { const next = { ...prev }; delete next[field]; return next; });
+    }
+  };
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -49,7 +64,6 @@ export default function Products() {
     deviceType: 'ric',
     powerSource: 'recarregavel',
     batterySize: '',
-    stock: 0,
   });
 
   const loadProducts = async () => {
@@ -64,6 +78,7 @@ export default function Products() {
 
   const openCreate = () => {
     setEditing(null);
+    setRawValues({});
     setForm({
       name: '',
       description: '',
@@ -72,13 +87,13 @@ export default function Products() {
       deviceType: 'ric',
       powerSource: 'recarregavel',
       batterySize: '',
-      stock: 0,
     });
     setShowModal(true);
   };
 
   const openEdit = (product: Product) => {
     setEditing(product);
+    setRawValues({});
     setForm({
       name: product.name,
       description: product.description || '',
@@ -87,7 +102,6 @@ export default function Products() {
       deviceType: product.deviceType,
       powerSource: product.powerSource,
       batterySize: product.batterySize || '',
-      stock: product.stock,
     });
     setShowModal(true);
   };
@@ -225,7 +239,7 @@ export default function Products() {
               {editing ? 'Editar Aparelho Auditivo' : 'Novo Aparelho Auditivo'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
                   <input
@@ -291,46 +305,37 @@ export default function Products() {
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Preço Bilateral (€)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={form.bilateralPrice}
-                    onChange={(e) =>
-                      setForm({ ...form, bilateralPrice: parseFloat(e.target.value) || 0 })
-                    }
-                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                    required
-                  />
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Preço Bilateral</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">€</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={rawValues.bilateralPrice !== undefined ? rawValues.bilateralPrice : form.bilateralPrice.toFixed(2)}
+                      onFocus={() => initRaw('bilateralPrice', form.bilateralPrice)}
+                      onChange={(e) => updateRaw('bilateralPrice', e.target.value)}
+                      onBlur={() => commitRaw('bilateralPrice', (v) => setForm((f) => ({ ...f, bilateralPrice: v })))}
+                      className="w-full pl-8 pr-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-green-500"
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Preço Monoaural (€)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={form.monoauralPrice}
-                    onChange={(e) =>
-                      setForm({ ...form, monoauralPrice: parseFloat(e.target.value) || 0 })
-                    }
-                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Stock</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.stock}
-                    onChange={(e) =>
-                      setForm({ ...form, stock: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                  />
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Preço Monoaural</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">€</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={rawValues.monoauralPrice !== undefined ? rawValues.monoauralPrice : form.monoauralPrice.toFixed(2)}
+                      onFocus={() => initRaw('monoauralPrice', form.monoauralPrice)}
+                      onChange={(e) => updateRaw('monoauralPrice', e.target.value)}
+                      onBlur={() => commitRaw('monoauralPrice', (v) => setForm((f) => ({ ...f, monoauralPrice: v })))}
+                      className="w-full pl-8 pr-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-green-500"
+                      required
+                    />
+                  </div>
                 </div>
               </div>
 

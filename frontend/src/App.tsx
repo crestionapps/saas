@@ -4,10 +4,8 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Clients from './pages/Clients';
+
 import Products from './pages/Products';
-import Deals from './pages/Deals';
-import Kanban from './pages/Kanban';
 import Leads from './pages/Leads';
 import LeadDetail from './pages/LeadDetail';
 import LeadReport from './pages/LeadReport';
@@ -16,6 +14,8 @@ import Adaptations from './pages/Adaptations';
 import Devolucoes from './pages/Devolucoes';
 import AlertRules from './pages/AlertRules';
 import Users from './pages/Users';
+import FichasTecnicas from './pages/FichasTecnicas';
+import Marketing from './pages/Marketing';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -45,10 +45,8 @@ export default function App() {
         >
           <Route index element={<Navigate to="/dashboard" />} />
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="clients" element={<Clients />} />
+
           <Route path="products" element={<Products />} />
-          <Route path="deals" element={<Deals />} />
-          <Route path="kanban" element={<Kanban />} />
           <Route path="leads" element={<Leads />} />
           <Route path="leads/report" element={<LeadReport />} />
           <Route path="leads/:id" element={<LeadDetail />} />
@@ -57,6 +55,8 @@ export default function App() {
           <Route path="devolucoes" element={<Devolucoes />} />
           <Route path="alertas" element={<AlertRules />} />
           <Route path="utilizadores" element={<Users />} />
+          <Route path="fichas-tecnicas" element={<FichasTecnicas />} />
+          <Route path="marketing" element={<Marketing />} />
         </Route>
       </Routes>
     </AuthProvider>

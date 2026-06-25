@@ -3,18 +3,19 @@ import { Outlet, NavLink } from 'react-router-dom';
 import { useAuth } from '../services/auth';
 import ProfileModal from './ProfileModal';
 import NotificationBell from './NotificationBell';
+import InstallBanner from './InstallBanner';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { path: '/clients', label: 'Clientes', icon: '👥' },
+
   { path: '/products', label: 'Aids', icon: '📦' },
-  { path: '/deals', label: 'Negócios', icon: '💰' },
-  { path: '/kanban', label: 'Kanban', icon: '📋' },
   { path: '/leads', label: 'Clientes Prováveis', icon: '🎯' },
   { path: '/kpi', label: 'Métricas KPI', icon: '📈' },
   { path: '/adaptations', label: 'Adaptações', icon: '🦻' },
   { path: '/devolucoes', label: 'Devoluções', icon: '↩️' },
   { path: '/alertas', label: 'Alertas', icon: '🔔' },
+  { path: '/fichas-tecnicas', label: 'Fichas Técnicas', icon: '📋' },
+  { path: '/marketing', label: 'Marketing', icon: '📢' },
 ];
 
 export default function Layout() {
@@ -137,6 +138,7 @@ export default function Layout() {
       </main>
 
       {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
+      <InstallBanner />
     </div>
   );
 }

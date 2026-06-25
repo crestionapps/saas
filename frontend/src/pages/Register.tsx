@@ -26,7 +26,7 @@ export default function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+      <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg w-full max-w-[95vw] md:max-w-md">
         <h1 className="text-2xl font-bold mb-6 text-center">Criar Conta</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

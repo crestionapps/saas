@@ -135,7 +135,7 @@ export default function Users() {
 
       {showEdit && editing && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-8 w-full max-w-[95vw] md:max-w-lg">
+          <div className="bg-white rounded-xl p-4 md:p-8 w-full max-w-[95vw] md:max-w-lg">
             <h2 className="text-xl font-bold mb-6">Editar Utilizador</h2>
             <form onSubmit={handleSave} className="space-y-4">
               <div>

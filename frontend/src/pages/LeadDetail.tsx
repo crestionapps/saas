@@ -93,7 +93,7 @@ export default function LeadDetail() {
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-6 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mt-6">
           <div>
             <span className="text-sm text-gray-500">Local</span>
             <p className="font-medium">{lead.location}</p>
@@ -148,7 +148,7 @@ export default function LeadDetail() {
 
       {showContactForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-8 w-full max-w-lg">
+          <div className="bg-white rounded-xl p-4 md:p-8 w-full max-w-[95vw] md:max-w-lg">
             <h3 className="text-lg font-bold mb-6">Novo Contacto</h3>
             <form onSubmit={handleAddContact} className="space-y-4">
               <div>

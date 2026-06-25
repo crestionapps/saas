@@ -32,6 +32,7 @@ interface Devolucao {
   totalWithConsolidation: number;
   consolidation: boolean;
   consolidationValue: number | null;
+  motivo?: string;
   notes: string | null;
   createdAt: string;
 }
@@ -342,7 +343,7 @@ export default function Devolucoes() {
                   <td className="px-4 py-4 text-sm text-gray-500">
                     #{d.originalAdaptationId}
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-600 max-w-[200px] truncate" title={d.motivo}>
+                  <td className="px-4 py-4 text-sm text-gray-600">
                     {d.motivo}
                   </td>
                   <td className="px-4 py-4 text-sm text-gray-600">

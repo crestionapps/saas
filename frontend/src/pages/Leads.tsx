@@ -217,7 +217,7 @@ export default function Leads() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-8 w-full max-w-[95vw] md:max-w-2xl">
+          <div className="bg-white rounded-xl p-4 md:p-8 w-full max-w-[95vw] md:max-w-2xl">
             <h2 className="text-xl font-bold mb-6">
               {editing ? 'Editar Cliente Provável' : 'Novo Cliente Provável'}
             </h2>

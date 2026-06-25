@@ -1,0 +1,21 @@
+{
+  "name": "CRM Vendas AA",
+  "short_name": "CRM Vendas",
+  "start_url": "/aa/",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#1f2937",
+  "description": "CRM de Vendas de Aparelhos Auditivos",
+  "icons": [
+    {
+      "src": "/aa/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/aa/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

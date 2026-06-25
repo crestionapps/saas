@@ -12,4 +12,12 @@ export class KpiQueryDto {
   @IsOptional()
   @IsString()
   period?: 'day' | 'week' | 'month';
+
+  @IsOptional()
+  @IsString()
+  location?: string;
+
+  @IsOptional()
+  @IsString()
+  storeName?: string;
 }

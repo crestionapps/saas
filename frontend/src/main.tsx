@@ -5,9 +5,13 @@ import { Toaster } from 'react-hot-toast';
 import App from './App';
 import './index.css';
 
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/aa/sw.js');
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename="/aa">
       <App />
       <Toaster position="top-right" />
     </BrowserRouter>

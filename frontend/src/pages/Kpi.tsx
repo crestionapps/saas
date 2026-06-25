@@ -1,6 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 function getWeekRange() {
   const now = new Date();
@@ -92,6 +95,8 @@ export default function Kpi() {
   const [filterDate, setFilterDate] = useState(today);
   const [filterStart, setFilterStart] = useState(month.start);
   const [filterEnd, setFilterEnd] = useState(month.end);
+  const [filterLocation, setFilterLocation] = useState('');
+  const [filterStoreName, setFilterStoreName] = useState('');
 
   const [cards, setCards] = useState<CardsData | null>(null);
   const [daily, setDaily] = useState<DailyItem[]>([]);
@@ -114,11 +119,18 @@ export default function Kpi() {
   });
 
   const dateParams = useCallback(() => {
+    const params: Record<string, string> = {};
     if (filterPeriod === 'day') {
-      return { startDate: filterDate, endDate: filterDate };
+      params.startDate = filterDate;
+      params.endDate = filterDate;
+    } else {
+      params.startDate = filterStart;
+      params.endDate = filterEnd;
     }
-    return { startDate: filterStart, endDate: filterEnd };
-  }, [filterPeriod, filterDate, filterStart, filterEnd]);
+    if (filterLocation) params.location = filterLocation;
+    if (filterStoreName) params.storeName = filterStoreName;
+    return params;
+  }, [filterPeriod, filterDate, filterStart, filterEnd, filterLocation, filterStoreName]);
 
   const loadData = useCallback(async () => {
     try {
@@ -235,14 +247,50 @@ export default function Kpi() {
     }
   };
 
-  const exportCsv = () => {
-    const params = dateParams();
-    const token = localStorage.getItem('token');
-    const url = `/api/kpi/export?startDate=${params.startDate}&endDate=${params.endDate}`;
-    const a = document.createElement('a');
-    a.href = `${url}`;
-    a.download = 'kpi_export.csv';
-    a.click();
+  const exportExcel = () => {
+    const data = records.map((r) => ({
+      'Data': r.date,
+      'Local': r.location,
+      'Loja': r.storeName || '-',
+      'NOL': Number(r.nol),
+      'CNP': Number(r.cnp),
+      'RIT': Number(r.rit),
+      'NOD': Number(r.nod),
+      'Sales': Number(r.sales),
+      'Métrica': Number(r.metric),
+      'Notas': r.notes || '',
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'KPI');
+    XLSX.writeFile(wb, `kpi_${new Date().toISOString().split('T')[0]}.xlsx`);
+  };
+
+  const exportPdf = () => {
+    const doc = new jsPDF();
+    const rows = records.map((r) => [
+      r.date,
+      r.location,
+      r.storeName || '-',
+      String(Number(r.nol)),
+      String(Number(r.cnp)),
+      String(Number(r.rit)),
+      String(Number(r.nod)),
+      String(Number(r.sales)),
+      Number(r.metric).toFixed(2),
+    ]);
+    doc.setFontSize(16);
+    doc.text('Relatório de Métricas KPI', 14, 20);
+    doc.setFontSize(10);
+    doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-PT')}`, 14, 28);
+    autoTable(doc, {
+      startY: 34,
+      head: [['Data', 'Local', 'Loja', 'NOL', 'CNP', 'RIT', 'NOD', 'Sales', 'Métrica']],
+      body: rows,
+      styles: { fontSize: 7 },
+      headStyles: { fillColor: [37, 99, 235] },
+    });
+    doc.save(`kpi_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   const metricValue = calcMetric(form.nol, form.cnp, form.rit, form.nod, form.sales);
@@ -253,14 +301,20 @@ export default function Kpi() {
         <h1 className="text-2xl font-bold">Métricas KPI</h1>
         <div className="flex gap-2">
           <button
-            onClick={exportCsv}
-            className="bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-800 text-sm"
+            onClick={exportExcel}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm"
           >
             Exportar Excel
           </button>
           <button
+            onClick={exportPdf}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 text-sm"
+          >
+            Exportar PDF
+          </button>
+          <button
             onClick={openCreate}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm"
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm"
           >
             + Novo Registo
           </button>
@@ -326,6 +380,32 @@ export default function Kpi() {
                   className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Local</label>
+            <select
+              value={filterLocation}
+              onChange={(e) => { setFilterLocation(e.target.value); setFilterStoreName(''); }}
+              className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Todos</option>
+              <option value="HV">HV</option>
+              <option value="Loja">Loja</option>
+            </select>
+          </div>
+
+          {filterLocation === 'Loja' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Loja</label>
+              <input
+                type="text"
+                value={filterStoreName}
+                onChange={(e) => setFilterStoreName(e.target.value)}
+                placeholder="Nome da loja..."
+                className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+              />
             </div>
           )}
 
